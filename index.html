@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spectral Decomposition Engine</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- FFT Library -->
+    <script src="https://cdn.jsdelivr.net/npm/fft-js@0.0.12/lib/fft.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <h1>Spectral Decomposition Engine</h1>
+            </div>
+            <div class="header-actions">
+                <span id="connection-status" class="status-badge connected">● Live</span>
+                <span id="last-update" class="last-update">Last update: --</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Asset Selector -->
+                <div class="panel asset-panel">
+                    <h3>Assets</h3>
+                    <div class="asset-category">
+                        <h4>Crypto</h4>
+                        <div class="asset-buttons">
+                            <button class="asset-btn" data-asset="BTC">BTC</button>
+                            <button class="asset-btn" data-asset="ETH">ETH</button>
+                        </div>
+                    </div>
+                    <div class="asset-category">
+                        <h4>Commodities</h4>
+                        <div class="asset-buttons">
+                            <button class="asset-btn" data-asset="XAUUSD">Gold</button>
+                            <button class="asset-btn" data-asset="XAGUSD">Silver</button>
+                            <button class="asset-btn" data-asset="USOIL">Oil</button>
+                        </div>
+                    </div>
+                    <div class="asset-category">
+                        <h4>Forex</h4>
+                        <div class="asset-buttons">
+                            <button class="asset-btn" data-asset="EURUSD">EUR/USD</button>
+                            <button class="asset-btn" data-asset="USDJPY">USD/JPY</button>
+                            <button class="asset-btn" data-asset="GBPUSD">GBP/USD</button>
+                            <button class="asset-btn" data-asset="GBPJPY">GBP/JPY</button>
+                        </div>
+                    </div>
+                    <div class="asset-category">
+                        <h4>Indices</h4>
+                        <div class="asset-buttons">
+                            <button class="asset-btn" data-asset="US100">US100</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeframe Selector -->
+                <div class="panel timeframe-panel">
+                    <h3>Timeframe</h3>
+                    <div class="timeframe-buttons">
+                        <button class="tf-btn" data-tf="1m">1m</button>
+                        <button class="tf-btn" data-tf="5m">5m</button>
+                        <button class="tf-btn" data-tf="15m">15m</button>
+                        <button class="tf-btn" data-tf="30m">30m</button>
+                        <button class="tf-btn" data-tf="1H">1H</button>
+                        <button class="tf-btn active" data-tf="1D">1D</button>
+                        <button class="tf-btn" data-tf="1W">1W</button>
+                    </div>
+                </div>
+
+                <!-- Price Display -->
+                <div class="panel price-panel">
+                    <h3>Current Price</h3>
+                    <div id="price-display">
+                        <span class="price-value">--</span>
+                        <span class="price-change">--</span>
+                    </div>
+                </div>
+
+                <!-- Dominant Cycles -->
+                <div class="panel cycles-panel">
+                    <h3>Dominant Cycles</h3>
+                    <div id="cycles-list">
+                        <p class="no-data">Select an asset to view cycles</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Charts Area -->
+            <div class="charts-area">
+                <!-- Price Chart -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Price & Trend</h3>
+                        <div class="chart-actions">
+                            <button class="chart-action-btn" onclick="toggleTrend()">Toggle Trend</button>
+                        </div>
+                    </div>
+                    <div id="price-chart" class="chart"></div>
+                </div>
+
+                <!-- FFT Spectrum -->
+                <div class="chart-container half">
+                    <div class="chart-header">
+                        <h3>FFT Spectrum</h3>
+                    </div>
+                    <div id="fft-chart" class="chart"></div>
+                </div>
+
+                <!-- PSD Chart -->
+                <div class="chart-container half">
+                    <div class="chart-header">
+                        <h3>Power Spectral Density</h3>
+                    </div>
+                    <div id="psd-chart" class="chart"></div>
+                </div>
+
+                <!-- Wavelet Scalogram -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Wavelet Scalogram</h3>
+                    </div>
+                    <div id="wavelet-chart" class="chart"></div>
+                </div>
+
+                <!-- STL Decomposition -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Decomposition (Trend + Cycles + Noise)</h3>
+                    </div>
+                    <div id="stl-chart" class="chart"></div>
+                </div>
+            </div>
+
+            <!-- Alerts Panel -->
+            <aside class="alerts-panel">
+                <div class="panel">
+                    <div class="alerts-header">
+                        <h3>🔔 Alerts</h3>
+                        <button class="clear-btn" onclick="clearAlerts()">Clear</button>
+                    </div>
+                    <div id="alerts-list">
+                        <p class="no-data">No alerts yet</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Spectral Decomposition Engine v1.0 | Kaiju AI 🦖 | <a href="https://github.com" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Loading analysis...</p>
+    </div>
+
+    <script src="analysis.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
